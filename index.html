@@ -95,7 +95,7 @@
         ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 9999px; }
     </style>
 </head>
-<body class="text-slate-800 pb-16">
+<body class="text-slate-800 pb-24">
 
     <!-- HEADER -->
     <header class="sticky top-0 z-40 glass-card shadow-sm border-b border-blue-100">
@@ -112,12 +112,16 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-2.5">
                 <!-- Điểm XP -->
                 <div class="bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
                     <i class="fa-solid fa-star text-amber-500"></i>
                     <span id="xp-display">0 XP</span>
                 </div>
+                <!-- Nút Cài đặt giọng đọc -->
+                <button onclick="openVoiceSettings()" title="Cài đặt giọng đọc AI" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200 shadow-sm flex items-center justify-center transition transform active:scale-95">
+                    <i class="fa-solid fa-gear text-sm sm:text-base"></i>
+                </button>
                 <!-- Nút AI Giảng bài -->
                 <button id="ai-tutor-btn" onclick="toggleAudioCurrentSection()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-4 py-2 rounded-full text-xs sm:text-sm shadow-md flex items-center gap-2 transition transform active:scale-95">
                     <i class="fa-solid fa-volume-high"></i>
@@ -157,20 +161,105 @@
         </nav>
     </header>
 
+    <!-- MODAL CÀI ĐẶT GIỌNG ĐỌC AI -->
+    <div id="voice-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-blue-900 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-amber-500"></i> Cài đặt giọng đọc AI
+                </h3>
+                <button onclick="closeVoiceSettings()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <!-- Chế độ phát -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Chế độ giọng đọc</label>
+                    <select id="setting-mode" onchange="saveVoiceSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="auto">Tự động (Ưu tiên Gemini AI → Giọng trình duyệt)</option>
+                        <option value="browser">Chỉ dùng giọng trình duyệt (Miễn phí / Offline)</option>
+                    </select>
+                </div>
+
+                <!-- Chọn giọng Gemini AI -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Nhân vật giọng Gemini AI (Tiếng Việt siêu mượt)</label>
+                    <select id="setting-gemini-voice" onchange="saveVoiceSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="Aoede">Cô Aoede – Giọng nữ dịu dàng, truyền cảm</option>
+                        <option value="Kore">Cô Kore – Giọng nữ rõ ràng, chuẩn mực</option>
+                        <option value="Puck">Thầy Puck – Giọng nam thân thiện, sôi nổi</option>
+                        <option value="Fenrir">Thầy Fenrir – Giọng nam trầm ấm, cuốn hút</option>
+                    </select>
+                </div>
+
+                <!-- Chọn giọng trình duyệt (Dự phòng) -->
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Giọng tiếng Việt trên trình duyệt (Dự phòng)</label>
+                    <select id="setting-browser-voice" onchange="saveVoiceSettings()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="auto">Tự động chọn giọng Việt hay nhất</option>
+                    </select>
+                    <p id="browser-voice-hint" class="text-xs text-slate-500 mt-1"></p>
+                </div>
+
+                <!-- Tốc độ đọc -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="font-bold text-slate-700">Tốc độ đọc</label>
+                        <span id="speed-label" class="text-xs font-extrabold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">1.0x</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="setPlaybackSpeed(0.85)" data-speed="0.85" class="speed-btn py-2 rounded-xl border border-slate-200 font-bold text-xs hover:bg-blue-50 transition">0.85x</button>
+                        <button type="button" onclick="setPlaybackSpeed(1.0)" data-speed="1" class="speed-btn py-2 rounded-xl border border-slate-200 font-bold text-xs hover:bg-blue-50 transition">1.0x</button>
+                        <button type="button" onclick="setPlaybackSpeed(1.15)" data-speed="1.15" class="speed-btn py-2 rounded-xl border border-slate-200 font-bold text-xs hover:bg-blue-50 transition">1.15x</button>
+                        <button type="button" onclick="setPlaybackSpeed(1.25)" data-speed="1.25" class="speed-btn py-2 rounded-xl border border-slate-200 font-bold text-xs hover:bg-blue-50 transition">1.25x</button>
+                    </div>
+                </div>
+
+                <!-- Gemini API Key tùy chọn khi chạy offline/tải về máy -->
+                <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5">
+                    <label class="block font-bold text-blue-900 text-xs mb-1">
+                        <i class="fa-solid fa-key mr-1 text-blue-600"></i> Gemini API Key cá nhân (Tùy chọn)
+                    </label>
+                    <input id="setting-api-key" type="password" onchange="saveVoiceSettings()" placeholder="Để trống nếu chạy trực tiếp trên Canvas..." class="w-full rounded-xl border border-blue-200 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">
+                        Khi tải file HTML về máy chạy độc lập, bạn có thể dán Gemini API Key miễn phí vào đây để dùng giọng AI siêu mượt (lưu an toàn trên trình duyệt của bạn).
+                    </p>
+                </div>
+
+                <!-- Nút Nghe thử & Đóng -->
+                <div class="flex items-center gap-2.5 pt-2">
+                    <button type="button" id="test-voice-btn" onclick="testCurrentVoice()" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-play"></i> Nghe thử giọng
+                    </button>
+                    <button type="button" onclick="closeVoiceSettings()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-5 rounded-xl transition">
+                        Xong
+                    </button>
+                </div>
+                <p id="test-voice-status" class="text-xs text-center font-semibold text-slate-500 min-h-[16px]"></p>
+            </div>
+        </div>
+    </div>
+
     <!-- BANNER PHỤ ĐỀ AI GIẢNG BÀI -->
     <div id="audio-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-2xl z-50">
         <div class="bg-slate-900/95 text-white rounded-2xl p-4 shadow-2xl border border-amber-400/50 flex items-start gap-3">
             <div class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center shrink-0 animate-pulse">
                 <i class="fa-solid fa-chalkboard-user text-white"></i>
             </div>
-            <div class="flex-1">
-                <div class="flex items-center justify-between mb-1">
-                    <span id="audio-status-label" class="text-xs font-bold text-amber-400 uppercase tracking-wider">AI Giáo viên đang giảng...</span>
+            <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="audio-status-label" class="text-xs font-bold text-amber-400 uppercase tracking-wider">AI Giáo viên đang giảng...</span>
+                        <span id="audio-engine-badge" class="text-[11px] font-bold bg-white/10 text-sky-300 px-2 py-0.5 rounded-full"></span>
+                    </div>
                     <button onclick="stopAudio()" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg font-semibold transition">
                         <i class="fa-solid fa-xmark mr-1"></i> Đóng
                     </button>
                 </div>
                 <p id="audio-subtitle" class="text-sm text-slate-100 leading-relaxed font-medium"></p>
+                <p id="audio-warning" class="hidden mt-2 text-xs text-amber-300 bg-amber-500/15 border border-amber-400/30 rounded-xl p-2.5 leading-relaxed"></p>
             </div>
         </div>
     </div>
@@ -570,6 +659,7 @@
         let xp = 0;
         let isSpeaking = false;
         let speechTimer = null;
+        let chromeResumeInterval = null;
 
         function addXP(amount) {
             xp += amount;
@@ -589,43 +679,267 @@
             if (activeBtn) activeBtn.classList.add('tab-active');
         }
 
-        // ===== KỊCH BẢN GIẢNG BÀI THEO TỪNG PHẦN (ĐỒNG BỘ HIỆU ỨNG SÁNG VIỀN) =====
+        // ===== KỊCH BẢN GIẢNG BÀI: TÁCH RIÊNG SUBTITLE (HIỂN THỊ) VÀ SPEECH (PHÁT ÂM TOÁN HỌC CHUẨN VIỆT) =====
         const lectureSegments = {
             intro: [
-                { id: 'hl-intro-1', text: 'Chào các em! Trong bài học hôm nay, chúng ta có ba mục tiêu trọng tâm: thành thạo phương trình tích, rèn kỹ năng biến đổi đưa về dạng tích, và làm chủ quy trình 4 bước giải phương trình chứa ẩn ở mẫu.' },
-                { id: 'hl-intro-2', text: 'Cấu trúc bài học gồm 4 phần chính từ cơ bản đến nâng cao. Các em có thể bấm trực tiếp vào từng thẻ Dạng 1, Dạng 2, Dạng 3 hoặc Mở rộng để bắt đầu học ngay.' }
+                {
+                    id: 'hl-intro-1',
+                    subtitle: 'Chào các em! Trong bài học hôm nay, chúng ta có 3 mục tiêu trọng tâm: thành thạo phương trình tích, rèn kỹ năng biến đổi đưa về dạng tích, và làm chủ quy trình 4 bước giải phương trình chứa ẩn ở mẫu.',
+                    speech: 'Chào các em! Trong bài học hôm nay, chúng ta có ba mục tiêu trọng tâm: thành thạo phương trình tích, rèn kỹ năng biến đổi đưa về dạng tích, và làm chủ quy trình bốn bước giải phương trình chứa ẩn ở mẫu.'
+                },
+                {
+                    id: 'hl-intro-2',
+                    subtitle: 'Cấu trúc bài học gồm 4 phần chính từ cơ bản đến nâng cao. Các em có thể bấm trực tiếp vào từng thẻ Dạng 1, Dạng 2, Dạng 3 hoặc Mở rộng để bắt đầu học ngay.',
+                    speech: 'Cấu trúc bài học gồm bốn phần chính từ cơ bản đến nâng cao. Các em có thể bấm trực tiếp vào từng thẻ Dạng một, Dạng hai, Dạng ba hoặc Mở rộng để bắt đầu học ngay.'
+                }
             ],
             dang1: [
-                { id: 'hl-d1-1', text: 'Dạng 1 là Phương trình tích. Quy tắc cốt lõi cần nhớ: một tích bằng 0 khi và chỉ khi có ít nhất một thừa số bằng 0.' },
-                { id: 'hl-d1-2', text: 'Từ phương trình (ax + b) nhân (cx + d) bằng 0, ta tách thành hai phương trình bậc nhất là ax + b bằng 0, HOẶC cx + d bằng 0.' },
-                { id: 'hl-d1-3', text: 'Lưu ý sinh tồn: bắt buộc dùng từ HOẶC giữa các phương trình thành phần, và bỏ qua hằng số k khác 0 đứng ngoài ngoặc.' },
-                { id: 'hl-d1-4', text: 'Ví dụ mẫu: 5x nhân (x trừ 6) bằng 0, ta suy ra 5x bằng 0 hoặc x trừ 6 bằng 0, tìm được hai nghiệm là x bằng 0 và x bằng 6.' }
+                {
+                    id: 'hl-d1-1',
+                    subtitle: 'Dạng 1 là Phương trình tích. Quy tắc cốt lõi cần nhớ: một tích bằng 0 khi và chỉ khi có ít nhất một thừa số bằng 0.',
+                    speech: 'Dạng một là phương trình tích. Quy tắc cốt lõi cần nhớ: một tích bằng không khi và chỉ khi có ít nhất một thừa số bằng không.'
+                },
+                {
+                    id: 'hl-d1-2',
+                    subtitle: 'Từ phương trình (ax + b)(cx + d) = 0, ta tách thành hai phương trình bậc nhất là ax + b = 0 HOẶC cx + d = 0.',
+                    speech: 'Từ phương trình mở ngoặc a ích cộng bê đóng ngoặc, nhân mở ngoặc cê ích cộng đê đóng ngoặc bằng không, ta tách thành hai phương trình bậc nhất là: a ích cộng bê bằng không, hoặc cê ích cộng đê bằng không.'
+                },
+                {
+                    id: 'hl-d1-3',
+                    subtitle: 'Lưu ý sinh tồn: bắt buộc dùng từ “HOẶC” giữa các phương trình thành phần, và bỏ qua hằng số k ≠ 0 đứng ngoài ngoặc.',
+                    speech: 'Lưu ý sinh tồn: bắt buộc dùng từ hoặc giữa các phương trình thành phần, tuyệt đối không dùng ngoặc nhọn; và bỏ qua hằng số ca khác không đứng ngoài ngoặc.'
+                },
+                {
+                    id: 'hl-d1-4',
+                    subtitle: 'Ví dụ mẫu: 5x(x − 6) = 0 ⇒ 5x = 0 hoặc x − 6 = 0 ⇒ tìm được hai nghiệm là x = 0 và x = 6.',
+                    speech: 'Ví dụ mẫu: năm ích nhân mở ngoặc ích trừ sáu đóng ngoặc bằng không, ta suy ra năm ích bằng không hoặc ích trừ sáu bằng không, tìm được hai nghiệm là ích bằng không và ích bằng sáu.'
+                }
             ],
             dang2: [
-                { id: 'hl-d2-1', text: 'Dạng 2 là chiến thuật đưa về dạng phương trình tích. Bước 1: chuyển toàn bộ các hạng tử sang vế trái để đảm bảo vế phải bằng 0.' },
-                { id: 'hl-d2-2', text: 'Bước 2: phân tích vế trái thành nhân tử bằng cách đặt nhân tử chung, dùng hằng đẳng thức hiệu hai bình phương, hoặc tách hạng tử.' },
-                { id: 'hl-d2-3', text: 'Cảnh báo bẫy chết người: tuyệt đối không chia hai vế cho biểu thức chứa ẩn x, vì sẽ làm mất nghiệm x bằng 0 vĩnh viễn.' }
+                {
+                    id: 'hl-d2-1',
+                    subtitle: 'Dạng 2 là chiến thuật đưa về dạng phương trình tích. Bước 1: chuyển toàn bộ các hạng tử sang vế trái để đảm bảo vế phải = 0.',
+                    speech: 'Dạng hai là chiến thuật đưa về dạng phương trình tích. Bước một: chuyển toàn bộ các hạng tử sang vế trái để đảm bảo vế phải bằng không.'
+                },
+                {
+                    id: 'hl-d2-2',
+                    subtitle: 'Bước 2: phân tích vế trái thành nhân tử bằng cách đặt nhân tử chung, dùng hằng đẳng thức A² − B² = (A − B)(A + B), hoặc tách hạng tử.',
+                    speech: 'Bước hai: phân tích vế trái thành nhân tử bằng cách đặt nhân tử chung, dùng hằng đẳng thức hiệu hai bình phương a bình trừ bê bình, hoặc tách hạng tử tam thức bậc hai.'
+                },
+                {
+                    id: 'hl-d2-3',
+                    subtitle: 'Cảnh báo bẫy chết người: tuyệt đối không chia hai vế cho biểu thức chứa ẩn x, vì sẽ làm mất nghiệm x = 0 vĩnh viễn.',
+                    speech: 'Cảnh báo bẫy chết người: tuyệt đối không chia hai vế của phương trình cho biểu thức chứa ẩn ích, vì sẽ làm mất nghiệm ích bằng không vĩnh viễn.'
+                }
             ],
             dang3: [
-                { id: 'hl-d3-1', text: 'Dạng 3: phương trình chứa ẩn ở mẫu. Bước 1: đặt điều kiện xác định bằng cách cho tất cả các mẫu thức khác 0.' },
-                { id: 'hl-d3-2', text: 'Bước 2: tìm mẫu thức chung, quy đồng hai vế rồi khử mẫu. Lưu ý khi khử mẫu bắt buộc phải dùng dấu suy ra.' },
-                { id: 'hl-d3-3', text: 'Bước 3: giải phương trình vừa thu được bằng cách đưa về bậc nhất hoặc phương trình tích.' },
-                { id: 'hl-d3-4', text: 'Bước 4: đối chiếu nghiệm với điều kiện xác định để loại bỏ nghiệm ngoại lai trước khi kết luận.' }
+                {
+                    id: 'hl-d3-1',
+                    subtitle: 'Dạng 3: phương trình chứa ẩn ở mẫu. Bước 1: đặt Điều kiện xác định (ĐKXĐ) bằng cách cho tất cả các mẫu thức ≠ 0.',
+                    speech: 'Dạng ba: phương trình chứa ẩn ở mẫu. Bước một: đặt điều kiện xác định bằng cách cho tất cả các mẫu thức khác không.'
+                },
+                {
+                    id: 'hl-d3-2',
+                    subtitle: 'Bước 2: tìm mẫu thức chung, quy đồng hai vế rồi khử mẫu. Lưu ý khi khử mẫu bắt buộc phải dùng dấu suy ra (⇒).',
+                    speech: 'Bước hai: tìm mẫu thức chung, quy đồng hai vế rồi khử mẫu. Lưu ý khi khử mẫu bắt buộc phải dùng dấu suy ra.'
+                },
+                {
+                    id: 'hl-d3-3',
+                    subtitle: 'Bước 3: giải phương trình vừa thu được bằng cách đưa về bậc nhất hoặc phương trình tích.',
+                    speech: 'Bước ba: giải phương trình vừa thu được bằng cách đưa về phương trình bậc nhất hoặc phương trình tích.'
+                },
+                {
+                    id: 'hl-d3-4',
+                    subtitle: 'Bước 4: đối chiếu nghiệm với ĐKXĐ để loại bỏ nghiệm ngoại lai trước khi kết luận.',
+                    speech: 'Bước bốn: đối chiếu nghiệm tìm được với điều kiện xác định để loại bỏ nghiệm ngoại lai trước khi kết luận.'
+                }
             ],
             morong: [
-                { id: 'hl-mr-1', text: 'Kỹ thuật đặc nhiệm đầu tiên là tách hạng tử tam thức bậc hai bằng cách tìm hai số b1, b2 có tổng bằng b và tích bằng a nhân c.' },
-                { id: 'hl-mr-2', text: 'Thứ hai là giải mã mẫu thức hằng đẳng thức lập phương. Bình phương thiếu luôn dương với mọi x, nên khi đặt điều kiện xác định ta chỉ cần xét nhị thức bậc nhất khác 0.' },
-                { id: 'hl-mr-3', text: 'Thứ ba là kỹ thuật đổi dấu và cảnh giác bẫy vô nghiệm khi tất cả nghiệm tìm được đều vi phạm điều kiện xác định.' }
+                {
+                    id: 'hl-mr-1',
+                    subtitle: 'Kỹ thuật đặc nhiệm đầu tiên là tách hạng tử tam thức bậc hai ax² + bx + c = 0 bằng cách tìm hai số b₁, b₂ có tổng bằng b và tích bằng a · c.',
+                    speech: 'Kỹ thuật đặc nhiệm đầu tiên là tách hạng tử tam thức bậc hai a ích bình cộng bê ích cộng cê bằng không, bằng cách tìm hai số bê một, bê hai có tổng bằng bê và tích bằng a nhân cê.'
+                },
+                {
+                    id: 'hl-mr-2',
+                    subtitle: 'Thứ hai là giải mã mẫu thức hằng đẳng thức lập phương. Bình phương thiếu x² ∓ x + 1 luôn dương với mọi x, nên khi đặt ĐKXĐ ta chỉ cần xét nhị thức bậc nhất khác 0.',
+                    speech: 'Thứ hai là giải mã mẫu thức hằng đẳng thức lập phương. Bình phương thiếu ích bình trừ ích cộng một luôn dương với mọi ích, nên khi đặt điều kiện xác định ta chỉ cần xét nhị thức bậc nhất ích cộng một khác không.'
+                },
+                {
+                    id: 'hl-mr-3',
+                    subtitle: 'Thứ ba là kỹ thuật đổi dấu và cảnh giác bẫy “Vô Nghiệm” khi tất cả nghiệm tìm được đều vi phạm ĐKXĐ.',
+                    speech: 'Thứ ba là kỹ thuật đổi dấu và cảnh giác cao độ với bẫy vô nghiệm khi toàn bộ nghiệm tìm được đều vi phạm điều kiện xác định.'
+                }
             ],
             tongket: [
-                { id: '', text: 'Đây là bảng tổng kết tra cứu nhanh cho cả 3 dạng toán. Các em hãy chú ý cột Lưu ý sinh tồn để tránh mất điểm oan trong bài kiểm tra nhé!' }
+                {
+                    id: '',
+                    subtitle: 'Đây là bảng tổng kết tra cứu nhanh cho cả 3 dạng toán. Các em hãy chú ý cột Lưu ý sinh tồn để tránh mất điểm oan trong bài kiểm tra nhé!',
+                    speech: 'Đây là bảng tổng kết tra cứu nhanh cho cả ba dạng toán. Các em hãy chú ý cột lưu ý sinh tồn để tránh mất điểm oan trong bài kiểm tra nhé!'
+                }
             ]
         };
+
+        // ===== CÀI ĐẶT GIỌNG ĐỌC (LƯU TRONG LOCALSTORAGE) =====
+        const defaultApiKey = ""; // Canvas tự động cung cấp khi chạy trực tiếp trên Canvas
+        const VOICE_SETTINGS_KEY = 'toan9_voice_settings_v2';
+        let voiceSettings = {
+            mode: 'auto',          // 'auto' | 'browser'
+            geminiVoice: 'Aoede',  // 'Aoede' | 'Kore' | 'Puck' | 'Fenrir'
+            browserVoice: 'auto',  // 'auto' hoặc tên giọng cụ thể
+            speed: 1.0,            // 0.85 | 1.0 | 1.15 | 1.25
+            customApiKey: ''
+        };
+
+        const geminiVoiceLabels = {
+            Aoede: 'Cô Aoede',
+            Kore: 'Cô Kore',
+            Puck: 'Thầy Puck',
+            Fenrir: 'Thầy Fenrir'
+        };
+
+        function loadVoiceSettings() {
+            try {
+                const saved = localStorage.getItem(VOICE_SETTINGS_KEY);
+                if (saved) {
+                    voiceSettings = { ...voiceSettings, ...JSON.parse(saved) };
+                }
+            } catch (e) {}
+            syncSettingsUI();
+        }
+
+        function saveVoiceSettings() {
+            voiceSettings.mode = document.getElementById('setting-mode').value;
+            voiceSettings.geminiVoice = document.getElementById('setting-gemini-voice').value;
+            voiceSettings.browserVoice = document.getElementById('setting-browser-voice').value;
+            voiceSettings.customApiKey = document.getElementById('setting-api-key').value.trim();
+            try {
+                localStorage.setItem(VOICE_SETTINGS_KEY, JSON.stringify(voiceSettings));
+            } catch (e) {}
+            syncSettingsUI();
+        }
+
+        function setPlaybackSpeed(speed) {
+            voiceSettings.speed = speed;
+            saveVoiceSettings();
+            if (currentAudioEl) {
+                currentAudioEl.playbackRate = speed;
+            }
+        }
+
+        function syncSettingsUI() {
+            const modeEl = document.getElementById('setting-mode');
+            const gemEl = document.getElementById('setting-gemini-voice');
+            const brEl = document.getElementById('setting-browser-voice');
+            const keyEl = document.getElementById('setting-api-key');
+            const speedLabel = document.getElementById('speed-label');
+
+            if (modeEl) modeEl.value = voiceSettings.mode;
+            if (gemEl) gemEl.value = voiceSettings.geminiVoice;
+            if (brEl && brEl.querySelector(`option[value="${CSS.escape(voiceSettings.browserVoice)}"]`)) {
+                brEl.value = voiceSettings.browserVoice;
+            }
+            if (keyEl) keyEl.value = voiceSettings.customApiKey;
+            if (speedLabel) speedLabel.textContent = `${voiceSettings.speed}x`;
+
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                const val = parseFloat(btn.getAttribute('data-speed'));
+                if (val === voiceSettings.speed) {
+                    btn.className = 'speed-btn py-2 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-bold text-xs transition';
+                } else {
+                    btn.className = 'speed-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-blue-50 transition';
+                }
+            });
+        }
+
+        function openVoiceSettings() {
+            populateBrowserVoices();
+            syncSettingsUI();
+            document.getElementById('test-voice-status').textContent = '';
+            document.getElementById('voice-settings-modal').classList.remove('hidden');
+        }
+
+        function closeVoiceSettings() {
+            document.getElementById('voice-settings-modal').classList.add('hidden');
+        }
+
+        // ===== QUẢN LÝ GIỌNG TRÌNH DUYỆT (WEB SPEECH API TIẾNG VIỆT THÔNG MINH) =====
+        let availableViVoices = [];
+
+        function getVietnameseVoices() {
+            if (!('speechSynthesis' in window)) return [];
+            const all = window.speechSynthesis.getVoices() || [];
+            return all.filter(v => {
+                const lang = (v.lang || '').toLowerCase();
+                const name = (v.name || '').toLowerCase();
+                return lang.startsWith('vi') || name.includes('vietnam') || name.includes('tiếng việt') || name.includes('hoaimy') || name.includes('namminh');
+            });
+        }
+
+        function pickBestVietnameseVoice() {
+            const viVoices = getVietnameseVoices();
+            if (viVoices.length === 0) return null;
+
+            // Nếu người dùng chọn cụ thể một giọng trình duyệt
+            if (voiceSettings.browserVoice && voiceSettings.browserVoice !== 'auto') {
+                const chosen = viVoices.find(v => v.name === voiceSettings.browserVoice);
+                if (chosen) return chosen;
+            }
+
+            // Thứ tự ưu tiên giọng tiếng Việt hay nhất
+            const priorityPatterns = [
+                /microsoft.*hoaimy.*natural/i,
+                /microsoft.*namminh.*natural/i,
+                /hoaimy/i,
+                /namminh/i,
+                /google.*tiếng việt/i,
+                /google.*vietnamese/i,
+                /\blinh\b/i
+            ];
+
+            for (const pattern of priorityPatterns) {
+                const found = viVoices.find(v => pattern.test(v.name));
+                if (found) return found;
+            }
+            return viVoices[0];
+        }
+
+        function populateBrowserVoices() {
+            const select = document.getElementById('setting-browser-voice');
+            const hint = document.getElementById('browser-voice-hint');
+            if (!select) return;
+
+            availableViVoices = getVietnameseVoices();
+            const currentVal = voiceSettings.browserVoice || 'auto';
+
+            select.innerHTML = '<option value="auto">Tự động chọn giọng Việt hay nhất</option>';
+            availableViVoices.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = `${v.name} (${v.lang})`;
+                select.appendChild(opt);
+            });
+
+            if (select.querySelector(`option[value="${CSS.escape(currentVal)}"]`)) {
+                select.value = currentVal;
+            }
+
+            if (hint) {
+                if (availableViVoices.length > 0) {
+                    const best = pickBestVietnameseVoice();
+                    hint.className = 'text-xs text-emerald-700 mt-1 font-medium';
+                    hint.textContent = `Đã tìm thấy ${availableViVoices.length} giọng Việt (Tốt nhất: ${best ? best.name : ''}).`;
+                } else {
+                    hint.className = 'text-xs text-amber-700 mt-1 font-medium';
+                    hint.textContent = 'Trình duyệt này chưa có gói giọng tiếng Việt. Hãy dùng chế độ Tự động (Gemini AI) hoặc mở bằng Microsoft Edge.';
+                }
+            }
+        }
 
         // ===== AI GIẢNG BÀI GIỌNG TỰ NHIÊN (GEMINI TTS + PRE-FETCH + CACHE) =====
         let currentAudioEl = null;
         let currentHighlightedEl = null;
-        const ttsCache = {}; // Lưu audio đã tải để phát lại tức thì
+        const ttsCache = {}; // Cache theo cặp (voiceName + text)
 
         function base64ToArrayBuffer(base64) {
             const binaryString = atob(base64);
@@ -671,49 +985,73 @@
             return new Blob([buffer], { type: 'audio/wav' });
         }
 
-        async function fetchGeminiTTS(text) {
-            if (ttsCache[text]) return ttsCache[text];
+        async function fetchGeminiTTS(speechText, voiceName = voiceSettings.geminiVoice) {
+            const cacheKey = `${voiceName}__${speechText}`;
+            if (ttsCache[cacheKey]) return ttsCache[cacheKey];
 
-            const apiKey = ""; // Canvas tự cung cấp khi chạy
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const activeApiKey = voiceSettings.customApiKey || defaultApiKey;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${activeApiKey}`;
+
             const payload = {
                 contents: [{
-                    parts: [{ text: `Đọc bằng giọng giáo viên tiếng Việt truyền cảm, tự nhiên, thân thiện và rõ ràng: ${text}` }]
+                    parts: [{
+                        text: `Hãy đóng vai giáo viên Toán người Việt Nam, đọc đoạn bài giảng sau bằng tiếng Việt chuẩn, giọng truyền cảm, tự nhiên, ngắt nghỉ hợp lý, chỉ đọc đúng nội dung bài giảng:\n${speechText}`
+                    }]
                 }],
                 generationConfig: {
                     responseModalities: ["AUDIO"],
                     speechConfig: {
                         voiceConfig: {
-                            prebuiltVoiceConfig: { voiceName: "Aoede" }
+                            prebuiltVoiceConfig: { voiceName: voiceName }
                         }
                     }
                 },
                 model: "gemini-2.5-flash-preview-tts"
             };
 
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
+            const delays = [1000, 2000];
+            let lastError = null;
 
-            if (!response.ok) throw new Error('TTS API error');
-            const result = await response.json();
-            const part = result?.candidates?.[0]?.content?.parts?.[0];
-            const audioData = part?.inlineData?.data;
-            const mimeType = part?.inlineData?.mimeType || '';
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
 
-            if (audioData && mimeType.startsWith('audio/')) {
-                const rateMatch = mimeType.match(/rate=(\d+)/);
-                const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-                const pcmData = base64ToArrayBuffer(audioData);
-                const pcm16 = new Int16Array(pcmData);
-                const wavBlob = pcmToWav(pcm16, sampleRate);
-                const audioUrl = URL.createObjectURL(wavBlob);
-                ttsCache[text] = audioUrl;
-                return audioUrl;
+                    if (!response.ok) {
+                        if (response.status === 429 && attempt < delays.length) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                            continue;
+                        }
+                        throw new Error(`TTS API HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType || '';
+
+                    if (audioData && mimeType.startsWith('audio/')) {
+                        const rateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmData);
+                        const wavBlob = pcmToWav(pcm16, sampleRate);
+                        const audioUrl = URL.createObjectURL(wavBlob);
+                        ttsCache[cacheKey] = audioUrl;
+                        return audioUrl;
+                    }
+                    throw new Error('Không có dữ liệu audio hợp lệ');
+                } catch (err) {
+                    lastError = err;
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    }
+                }
             }
-            throw new Error('Không có dữ liệu audio');
+            throw lastError || new Error('Gemini TTS thất bại');
         }
 
         function clearHighlights() {
@@ -735,7 +1073,6 @@
                     el.classList.add('ai-highlight');
                     el.classList.remove('ai-dim');
 
-                    // Thêm lại con trỏ cố định gọn gàng ở góc trên trái của khung đang giảng
                     const badge = document.createElement('div');
                     badge.className = 'ai-pointer-badge';
                     badge.innerHTML = '<i class="fa-solid fa-hand-point-right"></i> Đang giảng tại đây';
@@ -751,26 +1088,73 @@
             });
         }
 
+        function showAudioWarning(msg) {
+            const warnEl = document.getElementById('audio-warning');
+            if (!warnEl) return;
+            if (msg) {
+                warnEl.innerHTML = msg;
+                warnEl.classList.remove('hidden');
+            } else {
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+            }
+        }
+
         function fallbackBrowserTTS(segments, index) {
             const seg = segments[index];
-            document.getElementById('audio-status-label').textContent = 'AI Giáo viên đang giảng bài...';
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(seg.text);
-                utter.lang = 'vi-VN';
-                utter.rate = 1.0;
-                const voices = window.speechSynthesis.getVoices();
-                const viVoice = voices.find(v => v.lang.includes('vi') || v.lang.includes('VI'));
-                if (viVoice) utter.voice = viVoice;
-                utter.onend = () => {
-                    if (isSpeaking) {
-                        speechTimer = setTimeout(() => speakSegment(segments, index + 1), 250);
-                    }
-                };
-                window.speechSynthesis.speak(utter);
-            } else {
-                speechTimer = setTimeout(() => speakSegment(segments, index + 1), 4000);
+            const viVoice = pickBestVietnameseVoice();
+
+            if (!('speechSynthesis' in window) || !viVoice) {
+                document.getElementById('audio-status-label').textContent = 'Chế độ đọc phụ đề (Thiếu giọng Việt)';
+                document.getElementById('audio-engine-badge').textContent = 'Chưa có giọng vi-VN';
+                showAudioWarning(
+                    '<i class="fa-solid fa-circle-info mr-1"></i> Thiết bị hiện chưa có gói giọng đọc tiếng Việt. Để nghe giọng Việt siêu mượt, bạn hãy <b>mở bằng Microsoft Edge</b> (có sẵn giọng Hoài My miễn phí) hoặc nhập <b>Gemini API Key miễn phí</b> trong mục Cài đặt <i class="fa-solid fa-gear"></i>.'
+                );
+                // Tự động chuyển sang câu tiếp theo theo thời gian đọc phụ đề
+                const readTime = Math.max(3800, Math.min(8000, seg.subtitle.length * 55));
+                speechTimer = setTimeout(() => speakSegment(segments, index + 1), readTime);
+                return;
             }
+
+            showAudioWarning('');
+            document.getElementById('audio-status-label').textContent = 'AI Giáo viên đang giảng bài...';
+            document.getElementById('audio-engine-badge').textContent = `Giọng trình duyệt (${viVoice.name.split(' - ')[0]})`;
+
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(seg.speech);
+            utter.lang = 'vi-VN';
+            utter.voice = viVoice;
+            utter.rate = voiceSettings.speed;
+
+            // Cơ chế chống Chrome tự ngắt giọng khi đọc câu dài
+            if (chromeResumeInterval) clearInterval(chromeResumeInterval);
+            chromeResumeInterval = setInterval(() => {
+                if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+            }, 5000);
+
+            utter.onend = () => {
+                if (chromeResumeInterval) {
+                    clearInterval(chromeResumeInterval);
+                    chromeResumeInterval = null;
+                }
+                if (isSpeaking) {
+                    speechTimer = setTimeout(() => speakSegment(segments, index + 1), 300);
+                }
+            };
+
+            utter.onerror = () => {
+                if (chromeResumeInterval) {
+                    clearInterval(chromeResumeInterval);
+                    chromeResumeInterval = null;
+                }
+                if (isSpeaking) {
+                    speechTimer = setTimeout(() => speakSegment(segments, index + 1), 3000);
+                }
+            };
+
+            window.speechSynthesis.speak(utter);
         }
 
         function stopAudio() {
@@ -778,6 +1162,10 @@
             if (speechTimer) {
                 clearTimeout(speechTimer);
                 speechTimer = null;
+            }
+            if (chromeResumeInterval) {
+                clearInterval(chromeResumeInterval);
+                chromeResumeInterval = null;
             }
             if (currentAudioEl) {
                 currentAudioEl.pause();
@@ -787,6 +1175,7 @@
                 window.speechSynthesis.cancel();
             }
             clearHighlights();
+            showAudioWarning('');
             document.getElementById('audio-banner').classList.add('hidden');
             document.getElementById('ai-btn-text').textContent = 'AI Giảng bài';
             document.getElementById('ai-tutor-btn').classList.remove('pulse-audio');
@@ -801,6 +1190,7 @@
             if (!segments || segments.length === 0) return;
 
             isSpeaking = true;
+            showAudioWarning('');
             document.getElementById('audio-banner').classList.remove('hidden');
             document.getElementById('ai-btn-text').textContent = 'Dừng giảng';
             document.getElementById('ai-tutor-btn').classList.add('pulse-audio');
@@ -814,21 +1204,33 @@
             }
 
             const seg = segments[index];
-            document.getElementById('audio-subtitle').textContent = seg.text;
-            document.getElementById('audio-status-label').textContent = 'AI Giáo viên đang chuẩn bị giọng đọc...';
+            document.getElementById('audio-subtitle').textContent = seg.subtitle;
             highlightElement(seg.id);
+
+            // Nếu người dùng chọn chỉ dùng giọng trình duyệt
+            if (voiceSettings.mode === 'browser') {
+                fallbackBrowserTTS(segments, index);
+                return;
+            }
+
+            document.getElementById('audio-status-label').textContent = 'Đang chuẩn bị giọng Gemini AI...';
+            document.getElementById('audio-engine-badge').textContent = `Gemini AI (${geminiVoiceLabels[voiceSettings.geminiVoice] || voiceSettings.geminiVoice})`;
 
             // Âm thầm tải trước (pre-fetch) câu tiếp theo để chuyển câu mượt mà
             if (index + 1 < segments.length) {
-                fetchGeminiTTS(segments[index + 1].text).catch(() => {});
+                fetchGeminiTTS(segments[index + 1].speech, voiceSettings.geminiVoice).catch(() => {});
             }
 
             try {
-                const audioUrl = await fetchGeminiTTS(seg.text);
+                const audioUrl = await fetchGeminiTTS(seg.speech, voiceSettings.geminiVoice);
                 if (!isSpeaking) return;
 
+                showAudioWarning('');
                 document.getElementById('audio-status-label').textContent = 'AI Giáo viên đang giảng bài...';
+                document.getElementById('audio-engine-badge').textContent = `Gemini AI (${geminiVoiceLabels[voiceSettings.geminiVoice] || voiceSettings.geminiVoice})`;
+
                 currentAudioEl = new Audio(audioUrl);
+                currentAudioEl.playbackRate = voiceSettings.speed;
                 currentAudioEl.onended = () => {
                     if (isSpeaking) {
                         speechTimer = setTimeout(() => speakSegment(segments, index + 1), 250);
@@ -840,6 +1242,61 @@
                 await currentAudioEl.play();
             } catch (err) {
                 if (isSpeaking) fallbackBrowserTTS(segments, index);
+            }
+        }
+
+        // Nghe thử giọng ngay trong Modal Cài đặt
+        async function testCurrentVoice() {
+            stopAudio();
+            saveVoiceSettings();
+
+            const statusEl = document.getElementById('test-voice-status');
+            const sampleSpeech = 'Xin chào các em học sinh lớp chín! Hôm nay chúng ta cùng học bài phương trình tích, năm ích nhân mở ngoặc ích trừ sáu đóng ngoặc bằng không.';
+
+            if (voiceSettings.mode === 'browser') {
+                const viVoice = pickBestVietnameseVoice();
+                if (!viVoice) {
+                    statusEl.className = 'text-xs text-center font-semibold text-rose-600 min-h-[16px]';
+                    statusEl.textContent = 'Trình duyệt này chưa có giọng tiếng Việt. Hãy chuyển sang Tự động hoặc dùng Microsoft Edge.';
+                    return;
+                }
+                statusEl.className = 'text-xs text-center font-semibold text-emerald-700 min-h-[16px]';
+                statusEl.textContent = `Đang phát thử: ${viVoice.name}...`;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(sampleSpeech);
+                utter.lang = 'vi-VN';
+                utter.voice = viVoice;
+                utter.rate = voiceSettings.speed;
+                utter.onend = () => { statusEl.textContent = 'Phát thử hoàn tất!'; };
+                window.speechSynthesis.speak(utter);
+                return;
+            }
+
+            statusEl.className = 'text-xs text-center font-semibold text-blue-700 min-h-[16px]';
+            statusEl.textContent = 'Đang tải giọng thử Gemini AI...';
+            try {
+                const audioUrl = await fetchGeminiTTS(sampleSpeech, voiceSettings.geminiVoice);
+                currentAudioEl = new Audio(audioUrl);
+                currentAudioEl.playbackRate = voiceSettings.speed;
+                statusEl.className = 'text-xs text-center font-semibold text-emerald-700 min-h-[16px]';
+                statusEl.textContent = `Đang phát thử: Gemini AI (${geminiVoiceLabels[voiceSettings.geminiVoice]})`;
+                currentAudioEl.onended = () => { statusEl.textContent = 'Phát thử hoàn tất!'; };
+                await currentAudioEl.play();
+            } catch (e) {
+                const viVoice = pickBestVietnameseVoice();
+                if (viVoice) {
+                    statusEl.className = 'text-xs text-center font-semibold text-amber-700 min-h-[16px]';
+                    statusEl.textContent = `Gemini AI chưa sẵn sàng → Đang phát thử giọng trình duyệt (${viVoice.name})`;
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(sampleSpeech);
+                    utter.lang = 'vi-VN';
+                    utter.voice = viVoice;
+                    utter.rate = voiceSettings.speed;
+                    window.speechSynthesis.speak(utter);
+                } else {
+                    statusEl.className = 'text-xs text-center font-semibold text-rose-600 min-h-[16px]';
+                    statusEl.textContent = 'Không kết nối được Gemini AI và trình duyệt chưa có giọng tiếng Việt. Hãy nhập API Key hoặc mở bằng Microsoft Edge.';
+                }
             }
         }
 
@@ -1005,10 +1462,13 @@
 
         // ===== INIT =====
         window.onload = function() {
+            loadVoiceSettings();
             loadPractice(0);
             renderQuiz();
+
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.getVoices();
+                populateBrowserVoices();
+                window.speechSynthesis.onvoiceschanged = populateBrowserVoices;
             }
         };
     </script>
